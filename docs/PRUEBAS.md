@@ -54,3 +54,5 @@ a ninguna fuente remota.
 * Un bitrate de MP3 VBR leído de la cabecera daba 8 kbps (falso): ahora se muestra sin cifra.
 * Internet Archive y Audius devolvían copias no autorizadas de discos comerciales: se limitaron a
   colecciones curadas y cuentas verificadas.
+* **Odesli / song.link** (para obtener el vídeo de YouTube sin gastar cuota de búsqueda): probado
+  el 16-12-2026, responde `401 PUBLIC_API_ACCESS_DEPRECATED`. Ya no es una opción.
