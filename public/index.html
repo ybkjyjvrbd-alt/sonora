@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050506">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sonora">
+  <meta name="format-detection" content="telephone=no">
+  <title>Sonora</title>
+  <link rel="preconnect" href="https://www.youtube.com">
+  <link rel="preconnect" href="https://i.ytimg.com">
+  <link rel="preconnect" href="https://www.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://api.audius.co" crossorigin>
+  <link rel="preconnect" href="https://creatornode.audius.co">
+  <link rel="preconnect" href="https://api.deezer.com">
+  <link rel="preconnect" href="https://cdn-images.dzcdn.net">
+  <link rel="preconnect" href="https://cdnt-preview.dzcdn.net">
+  <link rel="preconnect" href="https://lrclib.net" crossorigin>
+  <link rel="dns-prefetch" href="https://archive.org">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <nav class="panel nav">
+        <a class="logo" href="#/"><svg viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="9" fill="var(--accent)"/><g fill="#0b0b0c"><rect x="8" y="12" width="2.6" height="8" rx="1.3"/><rect x="12.4" y="8" width="2.6" height="16" rx="1.3"/><rect x="16.8" y="10.5" width="2.6" height="11" rx="1.3"/><rect x="21.2" y="13.5" width="2.6" height="5" rx="1.3"/></g></svg><span>Sonora</span></a>
+        <a href="#/" data-nav="home"><i data-icon="home"></i><span>Inicio</span></a>
+        <a href="#/search" data-nav="search"><i data-icon="search"></i><span>Buscar</span></a>
+        <a href="#/library" data-nav="library"><i data-icon="folder"></i><span>Mis archivos</span></a>
+        <a href="#/settings" data-nav="settings"><i data-icon="sliders"></i><span>Ajustes</span></a>
+      </nav>
+      <section class="panel lib">
+        <header><span><i data-icon="library"></i>Tu biblioteca</span><button class="icon-btn" data-action="new-playlist" title="Crear lista"><i data-icon="plus"></i></button></header>
+        <div class="lib-list" id="libList"></div>
+      </section>
+    </aside>
+
+    <main class="panel main" id="main">
+      <div class="topbar" id="topbar">
+        <div class="hist-btns">
+          <button class="round" data-action="back" title="Atrás"><i data-icon="chev-left"></i></button>
+          <button class="round desk" data-action="fwd" title="Adelante"><i data-icon="chev-right"></i></button>
+        </div>
+        <label class="searchbox"><i data-icon="search"></i><input id="q" type="search" placeholder="¿Qué quieres escuchar?" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+        <div class="top-status" id="topStatus"></div>
+      </div>
+      <div class="view" id="view"></div>
+    </main>
+
+    <aside class="panel right" id="right" hidden>
+      <header class="tabs">
+        <button data-tab="queue">Cola</button>
+        <button data-tab="lyrics">Letra</button>
+        <button data-tab="source">Fuente</button>
+        <button class="icon-btn close" data-action="close-right" title="Cerrar"><i data-icon="x"></i></button>
+      </header>
+      <div class="right-body" id="rightBody"></div>
+    </aside>
+
+    <!-- Barra de reproducción (ordenador) -->
+    <footer class="bar" id="bar">
+      <div class="np">
+        <button class="np-cover-btn" data-action="open-full" title="Abrir reproductor"><img class="np-cover" data-np="cover" alt="" hidden></button>
+        <div class="np-meta"><a class="np-title" data-np="title"></a><a class="np-artist" data-np="artist"></a></div>
+        <button class="icon-btn fav" data-ctl="fav" title="Me gusta" hidden><i data-icon="heart"></i></button>
+      </div>
+      <div class="transport">
+        <div class="btns">
+          <button class="icon-btn" data-ctl="shuffle" title="Aleatorio (S)"><i data-icon="shuffle"></i></button>
+          <button class="icon-btn" data-ctl="prev" title="Anterior"><i data-icon="prev"></i></button>
+          <button class="play-btn" data-ctl="play" title="Reproducir (espacio)"><i data-icon="play"></i></button>
+          <button class="icon-btn" data-ctl="next" title="Siguiente"><i data-icon="next"></i></button>
+          <button class="icon-btn" data-ctl="repeat" title="Repetir (R)"><i data-icon="repeat"></i></button>
+        </div>
+        <div class="progress">
+          <span data-np="cur">0:00</span>
+          <div class="slider seek"><div class="buf"></div><div class="fill"></div><div class="knob"></div></div>
+          <span data-np="dur">0:00</span>
+        </div>
+      </div>
+      <div class="extras">
+        <span class="qbadge" data-np="badge" data-action="tab-source" hidden></span>
+        <button class="icon-btn" data-action="tab-lyrics" title="Letra (L)"><i data-icon="mic"></i></button>
+        <button class="icon-btn" data-action="tab-queue" title="Cola"><i data-icon="queue"></i></button>
+        <a class="icon-btn" href="#/settings/eq" title="Ecualizador"><i data-icon="eq"></i></a>
+        <button class="icon-btn vol-ctl" data-ctl="mute" title="Silenciar (M)"><i data-icon="vol"></i></button>
+        <div class="slider vol vol-ctl" id="vol"><div class="fill"></div><div class="knob"></div></div>
+        <button class="icon-btn" data-action="open-full" title="Pantalla completa"><i data-icon="expand"></i></button>
+      </div>
+    </footer>
+
+    <!-- Mini reproductor + menú inferior (iPhone) -->
+    <div class="mini" id="mini" hidden>
+      <div class="mini-body" data-action="open-full">
+        <img data-np="cover" alt="">
+        <div class="mini-meta"><div class="t1" data-np="title-text"></div><div class="t2" data-np="artist-text"></div></div>
+        <button class="icon-btn fav" data-ctl="fav" title="Me gusta"><i data-icon="heart"></i></button>
+        <button class="icon-btn mini-play" data-ctl="play" title="Reproducir"><i data-icon="play"></i></button>
+      </div>
+      <div class="mini-prog"><div class="fill" data-np="mini-fill"></div></div>
+    </div>
+    <nav class="tabbar">
+      <a href="#/" data-nav="home"><i data-icon="home"></i><span>Inicio</span></a>
+      <a href="#/search" data-nav="search"><i data-icon="search"></i><span>Buscar</span></a>
+      <a href="#/collection" data-nav="collection"><i data-icon="library"></i><span>Biblioteca</span></a>
+      <a href="#/settings" data-nav="settings"><i data-icon="sliders"></i><span>Ajustes</span></a>
+    </nav>
+  </div>
+
+  <!-- Sonando ahora (pantalla completa, se cierra deslizando hacia abajo) -->
+  <section class="full" id="full" aria-hidden="true">
+    <div class="full-bg" id="fullBg"></div>
+    <div class="full-inner">
+      <header class="full-head" id="fullHead">
+        <button class="icon-btn" data-action="close-full" title="Cerrar"><i data-icon="chev-down"></i></button>
+        <div class="full-ctx"><small>Reproduciendo desde</small><b data-np="ctx"></b></div>
+        <button class="icon-btn" data-action="full-menu" title="Más"><i data-icon="more"></i></button>
+      </header>
+      <div class="full-art" id="fullArt"><img data-np="cover-big" alt=""></div>
+      <div class="full-meta">
+        <div><a class="t1" data-np="title"></a><a class="t2" data-np="artist"></a></div>
+        <button class="icon-btn fav big" data-ctl="fav" title="Me gusta"><i data-icon="heart"></i></button>
+      </div>
+      <div class="full-prog">
+        <div class="slider seek"><div class="buf"></div><div class="fill"></div><div class="knob"></div></div>
+        <div class="times"><span data-np="cur">0:00</span><span class="qbadge" data-np="badge" data-action="full-tab-source" hidden></span><span data-np="dur">0:00</span></div>
+      </div>
+      <div class="full-ctl">
+        <button class="icon-btn" data-ctl="shuffle"><i data-icon="shuffle"></i></button>
+        <button class="icon-btn big" data-ctl="prev"><i data-icon="prev"></i></button>
+        <button class="play-btn huge" data-ctl="play"><i data-icon="play"></i></button>
+        <button class="icon-btn big" data-ctl="next"><i data-icon="next"></i></button>
+        <button class="icon-btn" data-ctl="repeat"><i data-icon="repeat"></i></button>
+      </div>
+      <div class="full-tabs">
+        <button data-ftab="lyrics"><i data-icon="mic"></i>Letra</button>
+        <button data-ftab="queue"><i data-icon="queue"></i>Cola</button>
+        <button data-ftab="source"><i data-icon="info"></i>Fuente</button>
+      </div>
+      <div class="full-body" id="fullBody" hidden></div>
+    </div>
+  </section>
+
+  <!-- Reproductor oficial de YouTube: siempre visible mientras suena (mín. 200×200) -->
+  <div class="yt-dock" id="ytDock" hidden>
+    <div id="ytFrame"></div>
+    <button class="yt-tap" id="ytTap" hidden>Toca el vídeo para empezar</button>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+  <div class="menu" id="menu" hidden></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

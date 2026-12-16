@@ -1,0 +1,15 @@
+{
+  "name": "sonora",
+  "version": "1.0.0",
+  "description": "Reproductor musical personal",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "npx -y http-server@14 public -p 8787 -c-1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "music-metadata": "^11.16.1"
+  },
+  "type": "module"
+}

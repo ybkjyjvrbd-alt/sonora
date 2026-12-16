@@ -1,0 +1,56 @@
+# Pruebas — resultados reales
+
+Fecha: 16-12-2026. Navegador: Chromium (Playwright) emulando un iPhone 13, contra las APIs reales.
+Todavía **no se ha probado en un iPhone físico**: eso lo confirmará el primer uso real.
+
+## Pruebas automáticas (`npm test`)
+
+9/9 correctas: ISRC exacto, rechazo de remix/directo/instrumental/cover, «Artista - Título»,
+tolerancia de duración, limpieza de títulos, preferencia de canal «Topic»/oficial en YouTube y
+rechazo de subidas no oficiales.
+
+## Velocidad: desde que tocas la canción hasta que suena
+
+| Caso | Tiempo | Detalle |
+|---|---|---|
+| YouTube (búsqueda ya en caché) | **0,9 s** | reproductor oficial precargado al abrir la app |
+| Tu archivo FLAC 24 bit / 96 kHz | **0,5 s** | no consulta ninguna fuente remota |
+| Audius, primera vez | 1,5–2,0 s | buscar 0,5 s + descarga 1,1 s (3 redirecciones: API → nodo → almacenamiento) |
+| Audius, repetida | 1,5 s | búsqueda 0 ms (caché); el resto es la descarga |
+| Vista previa 30 s | 1,3 s | |
+| YouTube roto → siguiente canción | 1,1–1,5 s | |
+| YouTube roto → vista previa | 0,6 s | |
+| Importar 4 archivos (63 MB) | 0,1 s | etiquetas, portada y calidad leídas del archivo |
+
+YouTube con búsqueda nueva (sin caché) **no se pudo medir**: requiere una clave real de la API y
+este entorno no la tiene. Se espera que añada el tiempo de dos llamadas a la API (~0,3–0,6 s).
+
+Mejoras aplicadas: el reproductor de YouTube se carga al abrir la app, se abre conexión por
+adelantado con todos los servidores de audio (`preconnect`), los resultados se guardan en el
+iPhone, la siguiente canción se busca mientras suena la actual y los archivos propios no esperan
+a ninguna fuente remota.
+
+## Funciones comprobadas
+
+* Búsqueda, inicio con listas de éxitos, artista, álbum.
+* Reproducir, pausa, avance, siguiente, cola, favoritos, historial; tras recargar se conservan
+  favoritos y la sesión (queda en pausa).
+* Letras de LRCLIB (incluida la marca de instrumental).
+* Archivos propios: FLAC 24/96, WAV, MP3 320 y AAC; calidad **medida** del archivo; un tema del
+  catálogo se empareja con tu archivo por ISRC idéntico.
+* Audius: calidad medida MP3 320 kbps.
+* YouTube: el reproductor oficial suena y se coloca sobre la portada en el reproductor a pantalla
+  completa.
+* Recuperación: vídeo inválido → siguiente alternativa (vista previa) → siguiente canción.
+
+## Fallos y limitaciones encontradas (tal cual)
+
+* **YouTube no aparecía en la primera ejecución de la prueba.** Causa: la prueba escribía la clave
+  en el almacenamiento y la app la sobrescribía al recargar. Era un fallo del script de prueba,
+  no de la app; corregido guardando la clave desde la propia app.
+* **Búsqueda real en YouTube sin probar** (falta clave real, ver arriba).
+* **Bloqueo de pantalla en iPhone** sin probar: un emulador no lo reproduce. Esperado: archivos
+  propios, Audius y Archive siguen sonando (modo simple); YouTube puede pausarse (limitación de iOS).
+* Un bitrate de MP3 VBR leído de la cabecera daba 8 kbps (falso): ahora se muestra sin cifra.
+* Internet Archive y Audius devolvían copias no autorizadas de discos comerciales: se limitaron a
+  colecciones curadas y cuentas verificadas.
