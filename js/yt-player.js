@@ -24,7 +24,10 @@ export class YouTubePlayer extends EventTarget {
       const make = () => {
         this.player = new window.YT.Player(this.hostId, {
           width: '100%', height: '100%',
-          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, origin: location.origin, enablejsapi: 1 },
+          // Modo de privacidad mejorada oficial: el iframe se carga desde
+          // https://www.youtube-nocookie.com/embed/ID (el script de la API sólo existe en youtube.com)
+          host: 'https://www.youtube-nocookie.com',
+          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, origin: location.origin, enablejsapi: 1, widgetid: 1 },
           events: {
             onReady: () => resolve(this.player),
             onStateChange: e => this.#state(e.data),
