@@ -1,6 +1,6 @@
 // Motor de reproducción YouTube: reproductor oficial IFrame (https://www.youtube.com/iframe_api).
 // Interfaz común con el motor de audio: play(id, at), pause(), resume(), seek(s),
-// setVolume(v), position() y eventos 'state', 'ended', 'error', 'needstap'.
+// setVolume(v), position() y eventos 'state', 'ended', 'error', 'needstap', 'ad'.
 // El reproductor se muestra siempre (mínimo 200×200 px, como piden las normas de YouTube).
 
 const ERRORS = {
@@ -46,7 +46,7 @@ export class YouTubePlayer extends EventTarget {
 
   #state(s) {
     // -1 sin empezar, 0 terminado, 1 reproduciendo, 2 pausa, 3 cargando, 5 en cola
-    if (s === 1) { this.playing = true; this.unlocked = true; clearTimeout(this._tapT); }
+    if (s === 1) { this.playing = true; this.unlocked = true; clearTimeout(this._tapT); this.#watch(false); }
     if (s === 2 || s === 0 || s === -1 || s === 5) this.playing = false;
     this.dispatchEvent(new CustomEvent('state', { detail: { playing: this.playing, buffering: s === 3, raw: s } }));
     if (s === 0) this.dispatchEvent(new Event('ended'));
@@ -56,21 +56,44 @@ export class YouTubePlayer extends EventTarget {
     const p = await this.load();
     this.videoId = videoId; this.wantPlay = true;
     p.loadVideoById({ videoId, startSeconds: Math.max(0, at || 0) });
-    // Si Safari bloquea el arranque automático, se pide un toque sobre el vídeo
+    this.#watch(true);
+    // Si Safari bloquea el arranque automático, se pide un toque sobre el vídeo.
+    // Si lo que pasa es que YouTube está poniendo un anuncio (el tiempo avanza), no se pide nada.
     clearTimeout(this._tapT);
     this._tapT = setTimeout(() => {
       const st = p.getPlayerState?.();
-      if (this.wantPlay && st !== 1 && st !== 3) this.dispatchEvent(new Event('needstap'));
+      if (this.wantPlay && !this.ad && st !== 1 && st !== 3) this.dispatchEvent(new Event('needstap'));
     }, 2500);
+  }
+
+  // Anuncios: antes de empezar, el reproductor sigue en estado -1/3 pero el tiempo avanza.
+  // Sólo se detecta para avisar en pantalla; el anuncio se muestra entero, como manda YouTube.
+  #watch(on) {
+    clearInterval(this._adT);
+    if (!on) { this.#setAd(false); return; }
+    this.#setAd(false);
+    let last = null;
+    this._adT = setInterval(() => {
+      const p = this.player; if (!p?.getPlayerState) return;
+      const st = p.getPlayerState(), t = p.getCurrentTime?.() || 0;
+      if (st === 1) return this.#watch(false);
+      if (last !== null && t !== last && st !== 2) this.#setAd(true);
+      last = t;
+    }, 500);
+  }
+  #setAd(v) {
+    if (this.ad === v) return;
+    this.ad = v; this.dispatchEvent(new CustomEvent('ad', { detail: v }));
   }
   pause() { this.wantPlay = false; this.player?.pauseVideo?.(); }
   resume() { this.wantPlay = true; this.player?.playVideo?.(); }
-  stop() { this.wantPlay = false; clearTimeout(this._tapT); this.player?.stopVideo?.(); this.videoId = null; this.playing = false; }
+  stop() { this.wantPlay = false; clearTimeout(this._tapT); this.#watch(false); this.player?.stopVideo?.(); this.videoId = null; this.playing = false; }
   seek(t) { this.player?.seekTo?.(Math.max(0, t), true); }
   setVolume(v) { this.player?.setVolume?.(Math.round(v * v * 100)); }
   position() {
     const p = this.player;
     if (!p?.getCurrentTime) return null;
+    if (this.ad) return { t: 0, d: p.getDuration() || 0, paused: false };
     return { t: p.getCurrentTime() || 0, d: p.getDuration() || 0, paused: !this.playing };
   }
 }

@@ -358,6 +358,7 @@ export class Player extends EventTarget {
     });
     y.addEventListener('ended', () => { if (this.backend === 'youtube') this.next({ auto: true }); });
     y.addEventListener('error', ({ detail }) => { if (this.backend === 'youtube') this.#recover(detail.message); });
+    y.addEventListener('ad', ({ detail }) => { this.ad = detail; this.emit('ad', detail); });
     y.addEventListener('needstap', () => { if (this.backend === 'youtube') { this.loading = false; this.emit('state', { playing: false }); this.emit('needstap'); } });
   }
 
