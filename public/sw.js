@@ -1,7 +1,7 @@
 // Service worker: guarda la "carcasa" de la app para que abra al instante (y sin conexión).
 // La música y los datos de las APIs no se cachean aquí.
-const VERSION = 'sonora-v2';
-const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/api.js', 'js/player.js', 'js/engine.js', 'js/yt-player.js', 'js/icons.js',
+const VERSION = 'sonora-v3';
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/api.js', 'js/player.js', 'js/engine.js', 'js/yt-player.js', 'js/icons.js', 'js/config.js',
   'js/match.js', 'js/net.js', 'js/catalog.js', 'js/resolve.js', 'js/store.js', 'js/sources/local.js', 'js/sources/audius.js',
   'js/sources/archive.js', 'js/sources/youtube.js', 'icon.svg', 'manifest.webmanifest', 'icons/apple-touch-icon.png'];
 

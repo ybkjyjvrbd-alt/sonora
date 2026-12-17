@@ -1,5 +1,6 @@
 // Datos personales en el propio dispositivo (localStorage): favoritos, listas, historial y
 // ajustes. Nunca salen del iPhone.
+import { BUILTIN_YT_KEY } from './config.js';
 const KEY = 'sonora.db';
 const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -11,7 +12,7 @@ const DEFAULTS = {
     processing: !IS_IOS,
     eq: { enabled: false, preamp: 0, bands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], preset: 'Plano' },
     sources: ['local', 'youtube', 'audius', 'archive'], allowPreview: true,
-    youtubeKey: '', volume: 0.8,
+    youtubeKey: BUILTIN_YT_KEY, volume: 0.8,
   },
 };
 
@@ -19,6 +20,8 @@ let data;
 try { data = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { data = {}; }
 data = { ...structuredClone(DEFAULTS), ...data, settings: { ...DEFAULTS.settings, ...(data.settings || {}) } };
 for (const s of DEFAULTS.settings.sources) if (!data.settings.sources.includes(s) && !(data.settings.disabledSources || []).includes(s)) data.settings.sources.push(s);
+
+if (!data.settings.youtubeKey) data.settings.youtubeKey = BUILTIN_YT_KEY;
 
 let timer;
 function save() {
