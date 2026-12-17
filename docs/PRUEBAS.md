@@ -62,3 +62,8 @@ a ninguna fuente remota.
   colecciones curadas y cuentas verificadas.
 * **Odesli / song.link** (para obtener el vídeo de YouTube sin gastar cuota de búsqueda): probado
   el 16-12-2026, responde `401 PUBLIC_API_ACCESS_DEPRECATED`. Ya no es una opción.
+* **YouTube en modo nocookie** (17-12-2026): el iframe se carga desde
+  `https://www.youtube-nocookie.com/embed/`. El script `https://www.youtube-nocookie.com/iframe_api`
+  **no existe (404)**, así que la API se carga desde youtube.com con `host` = nocookie. Reproducción
+  (0,5–0,8 s), pausa, seek, fin y error funcionan igual (un ID inválido da el código 150 en vez de 2).
+  **Los anuncios siguen apareciendo** en modo nocookie (medido: 2 anuncios antes de Queen).
