@@ -651,6 +651,7 @@ function updateNowPlaying() {
   $$('[data-ctl=fav]').forEach(b => { b.classList.toggle('on', fav); b.innerHTML = icon(fav ? 'heart-fill' : 'heart'); });
   const q = c.choice ? qualityLabel(c.choice.quality, c.choice.source) : null;
   npSet('badge', e => { e.hidden = !q; if (q) { e.textContent = q.tag ? `${q.tag} · ${q.text}` : q.text; e.className = 'qbadge ' + q.cls; e.title = `Fuente: ${SOURCE_NAMES[c.choice.source]}`; } });
+  if (player.ad) npSet('badge', e => { e.hidden = false; e.textContent = 'Anuncio de YouTube'; e.className = 'qbadge yt'; });
   document.title = `${t.title} · ${t.artist}`;
   dominant(t.coverSmall || t.cover).then(col => document.documentElement.style.setProperty('--np', col));
   $$('.trow').forEach(r => {
@@ -704,6 +705,13 @@ player.addEventListener('backend', updateYT);
 player.addEventListener('queue', () => { updateModes(); if ((state.rightTab || state.fullTab) === 'queue') renderPanel(); });
 player.addEventListener('history', async () => { state.history = await api.history(); renderLib(); });
 player.addEventListener('toast', ({ detail }) => toast(detail.msg, detail.kind));
+player.addEventListener('ad', ({ detail }) => {
+  ytDock.classList.toggle('ad', detail);
+  if (detail) {
+    npSet('badge', e => { e.hidden = false; e.textContent = 'Anuncio de YouTube'; e.className = 'qbadge yt'; });
+    if (!state.adTip) { state.adTip = true; toast('YouTube está poniendo un anuncio; la canción empieza justo después. Si en el vídeo aparece «Saltar», puedes tocarlo.', 'info'); }
+  } else updateNowPlaying();
+});
 player.addEventListener('needstap', () => { $('#ytTap').hidden = false; updateYT(); toast('Toca el vídeo una vez para empezar (Safari lo exige la primera vez)', 'info'); });
 
 // sliders (progreso y volumen)
