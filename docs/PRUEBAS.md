@@ -67,3 +67,30 @@ a ninguna fuente remota.
   **no existe (404)**, así que la API se carga desde youtube.com con `host` = nocookie. Reproducción
   (0,5–0,8 s), pausa, seek, fin y error funcionan igual (un ID inválido da el código 150 en vez de 2).
   **Los anuncios siguen apareciendo** en modo nocookie (medido: 2 anuncios antes de Queen).
+
+## Anuncios de YouTube: ¿se pueden omitir? (17-12-2026)
+
+iPhone 13 emulado (Chromium), web publicada, vídeos `fJ9rUzIMcZQ` y `kJQP7kiw5Fk`.
+
+Desde la propia app (API oficial del reproductor, durante el anuncio):
+
+| Técnica | Resultado |
+|---|---|
+| Sin hacer nada | anuncio, la canción empieza a los 14–15 s |
+| `mute()` | funciona: el anuncio suena en silencio (no lo acorta) |
+| `seekTo(30)` | no salta el anuncio; el avance se aplica después |
+| Recargar el vídeo | otro anuncio: 18 s |
+| `seekTo(final)` | 7 s, pero la canción empieza en su final: inútil |
+| `seekTo(final)` + volver a 0 | 1 de 5 intentos arrancó (17 s); 3 se quedaron atascados: descartado |
+
+Bloqueador en todo el navegador (@ghostery/adblocker con listas EasyList + uBlock Origin):
+
+| Escenario | Peticiones bloqueadas | ¿Anuncio? | Tiempo hasta la canción |
+|---|---|---|---|
+| A. Sin bloqueador | 0 | 1 de 2 vídeos | 1,5 s / 14 s |
+| B. Sólo direcciones (como un bloqueador básico de Safari) | 7–14 | **sí** (2 de 2) | 8–14,5 s |
+| C. Completo (filtros + scripts de uBO) | 14 | **sí** (2 de 2) | 8–14 s |
+
+Conclusión: ni la app ni un bloqueador con estas listas consiguieron que no apareciera el anuncio.
+Una página web no puede actuar dentro del reproductor de YouTube (otro dominio). Lo único que
+funciona desde la app es silenciarlo y taparlo. No se ha probado ningún bloqueador real del iPhone.
