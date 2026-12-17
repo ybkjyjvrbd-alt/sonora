@@ -22,8 +22,14 @@ rechazo de subidas no oficiales.
 | YouTube roto → vista previa | 0,6 s | |
 | Importar 4 archivos (63 MB) | 0,1 s | etiquetas, portada y calidad leídas del archivo |
 
-YouTube con búsqueda nueva (sin caché) **no se pudo medir**: requiere una clave real de la API y
-este entorno no la tiene. Se espera que añada el tiempo de dos llamadas a la API (~0,3–0,6 s).
+**YouTube real (17-12-2026, con la clave incluida en la web publicada):** encontrar el vídeo tarda
+~0,7 s (búsqueda 0,55 s + detalles 0,2 s, en paralelo con Audius y Archive). Sin anuncio, suena en
+~1,7 s. **Con anuncio, tarda lo que dure el anuncio** (medido: dos anuncios de ~6 s → 14–15 s). Los
+anuncios los pone YouTube y no se pueden quitar ni saltar desde la app sin incumplir sus normas; la
+app los detecta, lo indica («Anuncio de YouTube») y deja el vídeo visible para tocar «Saltar».
+
+La búsqueda de la API no devuelve los audios «Topic» de las discográficas: suele elegir vídeos con
+letra de la grabación original (misma duración) y descarta directos, covers y versiones distintas.
 
 Mejoras aplicadas: el reproductor de YouTube se carga al abrir la app, se abre conexión por
 adelantado con todos los servidores de audio (`preconnect`), los resultados se guardan en el

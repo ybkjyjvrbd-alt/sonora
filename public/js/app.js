@@ -927,6 +927,7 @@ function ytActive() { return player.backend === 'youtube' && !!player.current?.c
 function updateYT() {
   const on = ytActive();
   ytDock.hidden = !on;
+  document.body.classList.toggle('yt-on', on); // los avisos suben para no tapar el vídeo
   $('#fullArt').classList.toggle('yt', on && state.fullOpen);
   if (!on) $('#ytTap').hidden = true;
   placeYT();
